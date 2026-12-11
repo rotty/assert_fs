@@ -48,12 +48,12 @@ pub enum FixtureKind {
 impl fmt::Display for FixtureKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match *self {
-            Self::Walk => write!(f, "Failed when walking the source tree,"),
-            Self::CopyFile => write!(f, "Failed when copying a file."),
-            Self::WriteFile => write!(f, "Failed when writing to a file."),
-            Self::CreateDir => write!(f, "Failed when creating a directory."),
-            Self::Cleanup => write!(f, "Failed to cleanup fixture."),
-            Self::Symlink => write!(f, "Failed when symlinking to the target."),
+            Self::Walk => write!(f, "failed when walking the source tree"),
+            Self::CopyFile => write!(f, "failed when copying a file"),
+            Self::WriteFile => write!(f, "failed when writing to a file"),
+            Self::CreateDir => write!(f, "failed when creating a directory"),
+            Self::Cleanup => write!(f, "failed to cleanup fixture"),
+            Self::Symlink => write!(f, "failed when symlinking to the target"),
         }
     }
 }
@@ -78,11 +78,7 @@ impl FixtureError {
 }
 
 impl Error for FixtureError {
-    fn description(&self) -> &str {
-        "Failed to initialize fixture"
-    }
-
-    fn cause(&self) -> Option<&dyn Error> {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         self.cause.as_ref().map(|c| {
             let c: &dyn Error = c.as_ref();
             c
@@ -92,14 +88,7 @@ impl Error for FixtureError {
 
 impl fmt::Display for FixtureError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.cause {
-            Some(ref cause) => write!(
-                f,
-                "Failed to initialize fixture: {}\nCause: {}",
-                self.kind, cause
-            ),
-            None => write!(f, "Failed to initialize fixture: {}", self.kind),
-        }
+        write!(f, "failed to initialize fixture: {}", self.kind)
     }
 }
 
